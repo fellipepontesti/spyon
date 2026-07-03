@@ -57,6 +57,13 @@ export default function Home() {
         )}
       </View>
 
+      <View style={localStyles.statusBadgeContainer}>
+        <View style={[localStyles.statusDot, conectado ? localStyles.statusDotOnline : localStyles.statusDotOffline]} />
+        <Text style={localStyles.statusBadgeText}>
+          {conectado ? "Servidor Conectado" : "Servidor Desconectado"}
+        </Text>
+      </View>
+
       {tipoLogin !== null && (
         <View style={localStyles.statsContainer}>
           <Text style={localStyles.statsTitle}>📊 Estatísticas</Text>
@@ -85,9 +92,6 @@ export default function Home() {
         </View>
       )}
 
-      <Text style={[styles.status, conectado ? styles.online : styles.offline]}>
-        {conectado ? "Conectado ao servidor" : "Desconectado"}
-      </Text>
 
       <TouchableOpacity
         onPress={() => router.push("/criacaoSala" as Href)}
@@ -120,18 +124,6 @@ export default function Home() {
         <Text style={styles.buttonText}>Amigos</Text>
       </TouchableOpacity>
 
-      {__DEV__ && (
-        <TouchableOpacity
-          onPress={() => {
-            router.replace({ pathname: "/vencedor", params: {
-              codigo: 'xsdasd', vencedor: 'equipe'
-            } })
-          }}
-          style={styles.button}
-        >
-          <Text style={styles.buttonText}>Simular vencedor</Text>
-        </TouchableOpacity>
-      )}
 
       <TouchableOpacity
         style={styles.redButton}
@@ -239,6 +231,34 @@ const createLocalStyles = (theme: "light" | "dark") => {
       color: muted,
       marginTop: 2,
       textAlign: "center",
+    },
+    statusBadgeContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: isDark ? "#121A15" : "#F0F4F1",
+      borderRadius: 12,
+      paddingVertical: 4,
+      paddingHorizontal: 10,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: border,
+    },
+    statusDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+    },
+    statusDotOnline: {
+      backgroundColor: "#2ecc71",
+    },
+    statusDotOffline: {
+      backgroundColor: "#e74c3c",
+    },
+    statusBadgeText: {
+      fontSize: 10,
+      fontWeight: "700",
+      color: muted,
     },
   })
 }
