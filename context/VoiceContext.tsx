@@ -4,6 +4,7 @@ import { useSala } from "@spyon/context/salaContext"
 
 type VoiceContextData = {
   isSupported: boolean
+  isSecureContextError: boolean
   muted: boolean
   toggleMute: () => void
   activeSpeakers: { [socketId: string]: boolean }
@@ -18,6 +19,7 @@ const VoiceContext = createContext<VoiceContextData>({} as VoiceContextData)
 export function VoiceProvider({ children }: { children: React.ReactNode }) {
   const { sala } = useSala()
   const [isSupported, setIsSupported] = useState(false)
+  const [isSecureContextError, setIsSecureContextError] = useState(false)
   const [muted, setMuted] = useState(false)
   const [joinedVoice, setJoinedVoice] = useState(false)
   const [mutedPlayers, setMutedPlayers] = useState<{ [socketId: string]: boolean }>({})
@@ -29,11 +31,22 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
 
   // Checar se WebRTC é suportado no ambiente atual (Web ou React Native com WebRTC instalado)
   useEffect(() => {
-    const supported =
-      typeof window !== "undefined" &&
-      !!window.RTCPeerConnection &&
-      !!window.navigator?.mediaDevices?.getUserMedia
+    const isWeb = typeof window !== "undefined"
+    const hasPeerConnection = isWeb && !!window.RTCPeerConnection
+    const hasMediaDevices = isWeb && !!window.navigator?.mediaDevices?.getUserMedia
+    
+    const supported = isWeb && hasPeerConnection && hasMediaDevices
     setIsSupported(supported)
+
+    if (isWeb && hasPeerConnection && !hasMediaDevices) {
+      // Se tem suporte a PeerConnection mas não mediaDevices na web, indica restrição de Secure Context (falta de HTTPS/localhost)
+      const isSecure = window.location.protocol === "https:" || 
+                       window.location.hostname === "localhost" || 
+                       window.location.hostname === "127.0.0.1"
+      if (!isSecure) {
+        setIsSecureContextError(true)
+      }
+    }
   }, [])
 
   // Limpeza ao sair ou desmontar
@@ -309,6 +322,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     <VoiceContext.Provider
       value={{
         isSupported,
+        isSecureContextError,
         muted,
         toggleMute,
         activeSpeakers,

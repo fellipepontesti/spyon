@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react"
 import { socket } from "@spyon/services/socket"
 import { router } from "expo-router"
 import { RoomDataDTO } from "@spyon/dto/roomDTO"
+import { usePlayer } from "@spyon/context/playerContext"
 
 type SalaContextData = {
   sala: RoomDataDTO | null
@@ -13,10 +14,30 @@ const SalaContext = createContext<SalaContextData>({} as SalaContextData)
 
 export function SalaProvider({ children }: { children: React.ReactNode }) {
   const [sala, setSala] = useState<RoomDataDTO | null>(null)
+  const { player } = usePlayer()
 
   function solicitarSala(codigo: string) {
     socket.emit("jogoEmAndamento", codigo)
   }
+
+  // Auto-reconexão inteligente caso a internet oscile ou o servidor backend seja reiniciado
+  useEffect(() => {
+    const handleConnect = () => {
+      if (sala && player) {
+        console.log("[Socket] Reconectado! Solicitando reentrada na sala:", sala.codigo)
+        socket.emit("entrarSala", {
+          codigo: sala.codigo,
+          player: player,
+        })
+      }
+    }
+
+    socket.on("connect", handleConnect)
+
+    return () => {
+      socket.off("connect", handleConnect)
+    }
+  }, [sala, player])
 
   useEffect(() => {
     const handleAtualizarSala = (novaSala: RoomDataDTO) => {

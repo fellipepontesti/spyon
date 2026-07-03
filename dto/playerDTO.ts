@@ -1,4 +1,5 @@
 export interface PlayerDTO {
+  id?: string
   nome: string
   vitorias: number
   funcao?: FuncaoDTO

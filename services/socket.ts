@@ -1,9 +1,16 @@
 import { io } from "socket.io-client"
+import Constants from "expo-constants"
 import { CriarSalaDTO } from "@spyon/dto/criarSalaDTO"
 import { EntrarSalaDTO } from "@spyon/dto/entrarSalaDTO"
 import { PlayerDTO } from "@spyon/dto/playerDTO"
 
-const SERVER_URL = "http://192.168.0.6:3000"
+const getDevServerIp = () => {
+  const hostUri = Constants.expoConfig?.hostUri
+  if (!hostUri) return "192.168.0.14" // Fallback
+  return hostUri.split(":")[0]
+}
+
+const SERVER_URL = `http://${getDevServerIp()}:3000`
 export const socket = io(SERVER_URL, { transports: ["websocket"] })
 
 export const criarSala = (data: CriarSalaDTO) => {

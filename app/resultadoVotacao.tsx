@@ -34,7 +34,9 @@ export default function ResultadoVotacao() {
     })
 
     socket.on("pontoGanho", () => {
-      setVitorias(player.vitorias + 1)
+      const jogadorNaSala = sala?.players.find(p => p.socketId === socket.id)
+      const eImpostor = jogadorNaSala?.funcao === 0 // Funcao.ESPIAO é 0
+      setVitorias(eImpostor ? 'impostor' : 'comum')
     })
 
     socket.on("fimDeJogo", (data) => {

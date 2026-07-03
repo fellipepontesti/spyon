@@ -1,48 +1,39 @@
-import { createContext, useContext, useEffect, useState } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { getObjectDataAsyncStorage } from "@spyon/storage/getData"
+import { createContext, useContext, useState } from "react"
 import { PlayerDTO } from "@spyon/dto/playerDTO"
 import { socket } from "@spyon/services/socket"
+import { useUserStore } from "@spyon/store/useUserStore"
 
 export interface PlayerContextProps {
   player: PlayerDTO
   setNome: (nome: string) => void
-  setVitorias: (vitorias: number) => void
+  setVitorias: (funcao: 'impostor' | 'comum') => void
   setSocketId: (id: string | undefined) => void
 }
 
 const PlayerContext = createContext<PlayerContextProps | undefined>(undefined)
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
-  const [nome, setNome] = useState<string>("")
-  const [vitorias, setVitorias] = useState<number>(0)
+  const storeId = useUserStore((state) => state.id)
+  const storeNome = useUserStore((state) => state.nome)
+  const storeVitoriasImpostor = useUserStore((state) => state.vitoriasImpostor)
+  const storeVitoriasComuns = useUserStore((state) => state.vitoriasComuns)
+  const storeTipoLogin = useUserStore((state) => state.tipoLogin)
+  const setUser = useUserStore((state) => state.setUser)
+  const incrementaVitoria = useUserStore((state) => state.incrementaVitoria)
   const [socketId, setSocketIdState] = useState<string | undefined>(undefined)
 
-  useEffect(() => {
-    async function carregarPlayer() {
-      const player = await getObjectDataAsyncStorage("player")
-
-      if (player) {
-        setNome(player.nome)
-        setVitorias(player.vitorias || 0)
-      }
-    }
-    carregarPlayer()
-  }, [])
-
-  async function salvarNome(nome: string) {
-    await AsyncStorage.setItem("player", JSON.stringify({ nome, vitorias }))
-    setNome(nome)
+  function salvarNome(nome: string) {
+    setUser(nome, storeTipoLogin || "email")
   }
 
-  async function salvarVitorias(novoWins: number) {
-    await AsyncStorage.setItem("player", JSON.stringify({ nome, vitorias: novoWins }))
-    setVitorias(novoWins)
+  function salvarVitorias(funcao: 'impostor' | 'comum') {
+    incrementaVitoria(funcao)
   }
 
   const player: PlayerDTO = {
-    nome,
-    vitorias,
+    id: storeId || "",
+    nome: storeNome || "",
+    vitorias: storeVitoriasImpostor + storeVitoriasComuns,
     socketId: socket.id || '',
     lugar: undefined,
     inicia: undefined,
@@ -70,3 +61,4 @@ export function usePlayer() {
   }
   return context
 }
+

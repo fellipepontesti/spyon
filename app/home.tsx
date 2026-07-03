@@ -17,7 +17,10 @@ export default function Home() {
 
   const logout = useUserStore((state) => state.logout)
   const tipoLogin = useUserStore((state) => state.tipoLogin)
-  const vitorias = useUserStore((state) => state.vitorias)
+  const vitoriasImpostor = useUserStore((state) => state.vitoriasImpostor)
+  const vitoriasComuns = useUserStore((state) => state.vitoriasComuns)
+  const quantidadeLogins = useUserStore((state) => state.quantidadeLogins)
+  const quantidadePartidas = useUserStore((state) => state.quantidadePartidas)
 
   useEffect(() => {
     const atualizarStatus = () => {
@@ -54,8 +57,32 @@ export default function Home() {
         )}
       </View>
 
-      {tipoLogin === "google" && (
-        <Text style={localStyles.winsText}>🏆 Vitórias acumuladas: {vitorias}</Text>
+      {tipoLogin !== null && (
+        <View style={localStyles.statsContainer}>
+          <Text style={localStyles.statsTitle}>📊 Estatísticas</Text>
+          <View style={localStyles.statsGrid}>
+            <View style={localStyles.statsCard}>
+              <Text style={localStyles.statsIcon}>🕵️‍♂️</Text>
+              <Text style={localStyles.statsValue}>{vitoriasImpostor}</Text>
+              <Text style={localStyles.statsLabel}>Vitórias Espião</Text>
+            </View>
+            <View style={localStyles.statsCard}>
+              <Text style={localStyles.statsIcon}>👥</Text>
+              <Text style={localStyles.statsValue}>{vitoriasComuns}</Text>
+              <Text style={localStyles.statsLabel}>Vitórias Comum</Text>
+            </View>
+            <View style={localStyles.statsCard}>
+              <Text style={localStyles.statsIcon}>🎮</Text>
+              <Text style={localStyles.statsValue}>{quantidadePartidas}</Text>
+              <Text style={localStyles.statsLabel}>Partidas</Text>
+            </View>
+            <View style={localStyles.statsCard}>
+              <Text style={localStyles.statsIcon}>🔑</Text>
+              <Text style={localStyles.statsValue}>{quantidadeLogins}</Text>
+              <Text style={localStyles.statsLabel}>Logins</Text>
+            </View>
+          </View>
+        </View>
       )}
 
       <Text style={[styles.status, conectado ? styles.online : styles.offline]}>
@@ -160,11 +187,57 @@ const createLocalStyles = (theme: "light" | "dark") => {
       fontSize: 11,
       fontWeight: "700",
     },
-    winsText: {
-      color: "#D4A373",
-      fontSize: 14,
+    statsContainer: {
+      width: "100%",
+      maxWidth: 420,
+      backgroundColor: isDark ? "#0F1712" : "#F4FBF6",
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: border,
+      padding: 14,
+      marginBottom: 16,
+      alignItems: "center",
+    },
+    statsTitle: {
+      fontSize: 13,
+      fontWeight: "800",
+      color: text,
+      marginBottom: 10,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
+    statsGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      width: "100%",
+      gap: 8,
+      justifyContent: "center",
+    },
+    statsCard: {
+      width: "47%",
+      minWidth: 88,
+      backgroundColor: isDark ? "#17211A" : "#FFFFFF",
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: border,
+      paddingVertical: 8,
+      paddingHorizontal: 4,
+      alignItems: "center",
+    },
+    statsIcon: {
+      fontSize: 16,
+      marginBottom: 2,
+    },
+    statsValue: {
+      fontSize: 15,
+      fontWeight: "800",
+      color: isDark ? "#2DD36F" : "#159947",
+    },
+    statsLabel: {
+      fontSize: 9,
       fontWeight: "700",
-      marginBottom: 12,
+      color: muted,
+      marginTop: 2,
       textAlign: "center",
     },
   })

@@ -31,6 +31,7 @@ export default function Room() {
 
   const {
     isSupported,
+    isSecureContextError,
     muted,
     toggleMute,
     joinedVoice,
@@ -61,10 +62,41 @@ export default function Room() {
     }
 
     const link = criarLinkConviteSala(sala.codigo)
-    await Share.share({
-      message: `Entra na minha sala do SpyON: ${link}`,
-      url: link,
-    })
+
+    if (typeof window !== "undefined") {
+      if (window.navigator?.share) {
+        try {
+          await window.navigator.share({
+            title: "SpyON",
+            text: `Entra na minha sala do SpyON: ${link}`,
+            url: link,
+          })
+          return
+        } catch (error) {
+          console.log("Erro no navigator.share, tentando copiar", error)
+        }
+      }
+
+      if (window.navigator?.clipboard) {
+        try {
+          await window.navigator.clipboard.writeText(link)
+          alert("Link de convite copiado para a área de transferência!")
+          return
+        } catch (error) {
+          console.error("Erro ao copiar link", error)
+        }
+      }
+    }
+
+    try {
+      await Share.share({
+        message: `Entra na minha sala do SpyON: ${link}`,
+        url: link,
+      })
+    } catch (error) {
+      console.error("Erro ao compartilhar", error)
+      alert("Não foi possível gerar ou copiar o link.")
+    }
   }
 
   const enviarConviteRapido = (amigoId: string) => {
@@ -119,7 +151,9 @@ export default function Room() {
         </Text>
         {!isSupported ? (
           <Text style={localStyles.voiceInfo}>
-            Chat de voz indisponível neste ambiente. Use na versão Web!
+            {isSecureContextError
+              ? "O chat de voz requer uma conexão segura (HTTPS). Acesse via HTTPS para utilizar!"
+              : "Chat de voz indisponível neste ambiente. Use na versão Web!"}
           </Text>
         ) : (
           <View style={localStyles.voiceControls}>
